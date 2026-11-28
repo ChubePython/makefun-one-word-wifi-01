@@ -16,8 +16,11 @@ const LINE = "Selective";
 
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
-if (LINE.length < 1 || LINE.length > 20 || LINE.trim().length === 0) {
-  throw new Error(`entry must be 1-20 non-blank characters, got ${LINE.length}`);
+// The gate counts UTF-8 text, and the brief asks for exactly one word:
+// no whitespace anywhere, 1-20 UTF-8 bytes.
+const bytes = new TextEncoder().encode(LINE).length;
+if (LINE.length < 1 || bytes > 20 || LINE.trim().length === 0 || /\s/.test(LINE)) {
+  throw new Error(`entry must be one word of 1-20 UTF-8 bytes, got ${LINE.length} chars / ${bytes} bytes`);
 }
 
 mkdirSync(out, { recursive: true });
